@@ -46,11 +46,268 @@
             </div>
             <div class="grid" id="grid"></div>
         </div>
-        <div class="controls"><button class="btn btn-primary"></button><button class="btn btn-primary"></button><button class="btn btn-primary"></button></div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="checkSolution()">Проверить</button>
+            <button class="btn btn-primary" onclick="resetGame()">Новая игра</button>
+            <button class="btn btn-primary" onclick="showSolution()">Показать ответ</button>
+        </div>
         <div class="message" id="message"></div>
     </div>
     <script>
+        // Размер сетки
+        const gridSize = 10;
         
+        // Нонограммы 10x10 для детей
+        const puzzles = [
+            {
+                solution: [
+                    [0,0,0,0,1,1,1,1,0,0],
+                    [0,0,0,1,1,1,1,1,1,0],
+                    [0,0,1,1,0,0,0,0,1,1],
+                    [0,1,1,0,0,0,0,0,0,1],
+                    [1,1,0,0,1,0,1,0,0,1],
+                    [1,1,0,0,0,0,0,0,1,1],
+                    [0,1,1,0,0,0,0,1,1,0],
+                    [0,0,1,1,0,0,1,1,0,0],
+                    [0,0,0,1,1,1,1,0,0,0],
+                    [0,0,0,0,1,1,0,0,0,0]
+                ],
+                name: "Сердечко"
+            },
+            {
+                solution: [
+                    [0,0,0,1,1,1,1,0,0,0],
+                    [0,0,1,0,0,0,0,1,0,0],
+                    [0,1,0,0,0,0,0,0,1,0],
+                    [1,0,0,1,0,0,1,0,0,1],
+                    [1,0,0,0,0,0,0,0,0,1],
+                    [1,0,0,1,1,1,1,0,0,1],
+                    [1,0,0,0,0,0,0,0,0,1],
+                    [0,1,0,0,1,1,0,0,1,0],
+                    [0,0,1,0,0,0,0,1,0,0],
+                    [0,0,0,1,1,1,1,0,0,0]
+                ],
+                name: "Смайлик"
+            },
+            {
+                solution: [
+                    [0,0,0,1,1,1,1,0,0,0],
+                    [0,0,1,0,0,0,0,1,0,0],
+                    [0,1,0,0,0,0,0,0,1,0],
+                    [1,0,0,1,0,0,1,0,0,1],
+                    [1,0,0,0,0,0,0,0,0,1],
+                    [1,0,0,0,0,0,0,0,0,1],
+                    [1,0,0,1,0,0,1,0,0,1],
+                    [0,1,0,0,1,1,0,0,1,0],
+                    [0,0,1,0,0,0,0,1,0,0],
+                    [0,0,0,1,1,1,1,0,0,0]
+                ],
+                name: "Робот"
+            },
+            {
+                solution: [
+                    [0,0,0,0,1,1,0,0,0,0],
+                    [0,0,0,1,1,1,1,0,0,0],
+                    [0,0,1,1,1,1,1,1,0,0],
+                    [0,1,1,0,1,1,0,1,1,0],
+                    [1,1,1,1,1,1,1,1,1,1],
+                    [1,0,1,1,1,1,1,1,0,1],
+                    [1,1,0,0,1,1,0,0,1,1],
+                    [0,1,1,0,0,0,0,1,1,0],
+                    [0,0,1,1,1,1,1,1,0,0],
+                    [0,0,0,1,1,1,1,0,0,0]
+                ],
+                name: "Кошка"
+            }
+        ];
+        
+        let currentPuzzle;
+        let playerGrid;
+        
+        // Элементы DOM
+        const gridElement = document.getElementById('grid');
+        const rowCluesElement = document.getElementById('row-clues');
+        const colCluesElement = document.getElementById('col-clues');
+        const messageElement = document.getElementById('message');
+        const puzzleNameElement = document.getElementById('puzzle-name');
+        
+        // Инициализация игры
+        function initGame() {
+            // Выбираем случайную головоломку
+            currentPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+            playerGrid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
+            
+            createGrid();
+            generateClues();
+            updateDisplay();
+            
+            puzzleNameElement.textContent = `Угадай: ${currentPuzzle.name}`;
+            messageElement.textContent = '';
+        }
+        
+        // Создание игровой сетки
+        function createGrid() {
+            gridElement.innerHTML = '';
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    // Левый клик - закрасить
+                    cell.addEventListener('click', function() {
+                        const row = parseInt(this.dataset.row);
+                        const col = parseInt(this.dataset.col);
+                        
+                        if (playerGrid[row][col] === 1) {
+                            playerGrid[row][col] = 0; // Убрать закраску
+                        } else {
+                            playerGrid[row][col] = 1; // Закрасить
+                        }
+                        updateDisplay();
+                    });
+                    
+                    // Правый клик - поставить крестик
+                    cell.addEventListener('contextmenu', function(e) {
+                        e.preventDefault();
+                        const row = parseInt(this.dataset.row);
+                        const col = parseInt(this.dataset.col);
+                        
+                        if (playerGrid[row][col] === 2) {
+                            playerGrid[row][col] = 0; // Убрать крестик
+                        } else {
+                            playerGrid[row][col] = 2; // Поставить крестик
+                        }
+                        updateDisplay();
+                    });
+                    
+                    gridElement.appendChild(cell);
+                }
+            }
+        }
+        
+        // Генерация подсказок
+        function generateClues() {
+            // Подсказки для строк
+            rowCluesElement.innerHTML = '';
+            for (let i = 0; i < gridSize; i++) {
+                const clue = document.createElement('div');
+                clue.className = 'row-clue';
+                clue.textContent = getRowClue(i);
+                rowCluesElement.appendChild(clue);
+            }
+            
+            // Подсказки для столбцов
+            colCluesElement.innerHTML = '';
+            for (let j = 0; j < gridSize; j++) {
+                const clue = document.createElement('div');
+                clue.className = 'col-clue';
+                clue.textContent = getColClue(j);
+                colCluesElement.appendChild(clue);
+            }
+        }
+        
+        // Получить подсказку для строки
+        function getRowClue(row) {
+            const solution = currentPuzzle.solution[row];
+            return getClueFromArray(solution);
+        }
+        
+        // Получить подсказку для столбца
+        function getColClue(col) {
+            const solution = [];
+            for (let i = 0; i < gridSize; i++) {
+                solution.push(currentPuzzle.solution[i][col]);
+            }
+            return getClueFromArray(solution);
+        }
+        
+        // Преобразовать массив в подсказку
+        function getClueFromArray(arr) {
+            const groups = [];
+            let count = 0;
+            
+            for (let i = 0; i < arr.length; i++) {
+                if (arr[i] === 1) {
+                    count++;
+                } else if (count > 0) {
+                    groups.push(count);
+                    count = 0;
+                }
+            }
+            
+            if (count > 0) {
+                groups.push(count);
+            }
+            
+            return groups.length > 0 ? groups.join(' ') : '0';
+        }
+        
+        // Обновление отображения
+        function updateDisplay() {
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.querySelector(`.cell[data-row="${i}"][data-col="${j}"]`);
+                    
+                    // Убираем все классы
+                    cell.className = 'cell';
+                    
+                    // Добавляем соответствующий класс
+                    if (playerGrid[i][j] === 1) {
+                        cell.classList.add('filled');
+                    } else if (playerGrid[i][j] === 2) {
+                        cell.classList.add('cross');
+                    }
+                }
+            }
+        }
+        
+        // Проверка решения
+        function checkSolution() {
+            let correct = true;
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    // Проверяем только закрашенные клетки (игнорируем крестики)
+                    if (playerGrid[i][j] === 1 && currentPuzzle.solution[i][j] !== 1) {
+                        correct = false;
+                    }
+                    if (playerGrid[i][j] !== 1 && currentPuzzle.solution[i][j] === 1) {
+                        correct = false;
+                    }
+                }
+            }
+            
+            if (correct) {
+                messageElement.textContent = 'Поздравляем! Вы решили нонограмму! 🎉';
+                messageElement.style.color = '#4CAF50';
+            } else {
+                messageElement.textContent = 'Пока не совсем верно. Попробуйте еще!';
+                messageElement.style.color = '#f44336';
+            }
+        }
+        
+        // Показать решение
+        function showSolution() {
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    playerGrid[i][j] = currentPuzzle.solution[i][j];
+                }
+            }
+            updateDisplay();
+            messageElement.textContent = 'Вот ответ! Попробуйте другую головоломку.';
+            messageElement.style.color = '#2196F3';
+        }
+        
+        // Сброс игры
+        function resetGame() {
+            initGame();
+        }
+        
+        // Запускаем игру при загрузке страницы
+        window.onload = initGame;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
