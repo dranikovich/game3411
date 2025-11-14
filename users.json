@@ -1,0 +1,28 @@
+{
+    "users": [
+        {
+            "fullName": "Админов Админ Админович",
+            "login": "admin@gmail.com",
+            "password": "admin",
+            "birthdate": "2012-31-01"
+        },
+        {
+            "fullName": "Васильева Василиса Васильевна",
+            "login": "vasya2012@gmail.com",
+            "password": "skebob",
+            "birthdate": "2004-12-06"
+        },
+        {
+            "fullName": "Аванесов Игнатий Хабибов",
+            "login": "avanesik@gmail.com",
+            "password": "lavanda",
+            "birthdate": "2000-10-06"
+        },
+        {
+            "fullName": "Кабанов Марат Егорович",
+            "login": "caban2012@gmail.com",
+            "password": "okak12345",
+            "birthdate": "2010-12-09"
+        }
+    ]
+}

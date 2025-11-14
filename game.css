@@ -1,0 +1,93 @@
+
+
+.game-container{
+    display: block;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    margin: 0 auto;
+    max-width: 1200px;
+    margin-top: 30px;
+}
+
+.clues-container{
+    display: flex;
+}
+.corner{
+    width: 120px;
+    height: 120px;
+}
+.row-clues-container{
+    display: flex;
+    flex-direction: column;
+}
+.col-clues-container{
+    display: flex;
+}
+
+.row-clues{
+    display: flex;
+    flex-direction: column;
+    width: 120px;
+}
+.col-clues{
+    display: flex;
+    height: 120px;
+}
+.row-clue{
+    width: 120px;
+    height: 30px;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    font-weight: bold;
+    padding-right: 10px;
+    box-sizing: border-box;
+}
+.col-clue{
+    width: 30px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+}
+
+.grid-container{
+    display: flex;
+}
+.grid{
+    display: grid;
+    grid-template-columns: repeat(10, 30px);
+    grid-template-rows: repeat(10, 30px);
+    gap: 1px;
+    border: 2px solid #333;
+    background-color: #333;
+}
+.cell:hover{
+    background-color: #ccc;
+}
+.cell.filled{
+    background-color: #333;
+}
+.cell.cross{
+    background-color: #ccc;
+    color: #999;
+}
+.cell.cross::after{
+    content: "X";
+}
+.controls{
+    margin-top: 20px;
+}
+.message{
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    color: green;
+}

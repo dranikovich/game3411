@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body class="d-flex justify-center align-center w-100">
+    <div class="container">
+        <form id="loginForm" class="d-flex flex-column align-center w-100 mt-5">
+            <h1 class="align-self-center">Авторизация</h1>
+            <label class="form-label mt-3" for="login">Логин:</label>
+            <input class="form-control" type="email" required placeholder="Введите логин" id="login">
+            <label class="form-label mt-3" for="password">Пароль:</label>
+            <input class="form-control" type="password" required placeholder="Введите пароль" id="password">
+            <button class="btn btn-primary w-50 mt-3 align-self-end" type="submit">Войти</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener('submit', async function (e) {
+            e.preventDefault()
+            const login = document.getElementById("login").value;
+            const password = document.getElementById("password").value;
+            try {
+                const response = await fetch("users.json");
+                const data = await response.json();
+
+                const user = data.users.find(u => u.login == login && u.password == password)
+                if (user) {
+                    localStorage.setItem("isAuthorithed", "true")
+                    localStorage.setItem("fullName", user.userName)
+                    localStorage.setItem("birthdate", user.birthdate)
+                    localStorage.setItem("login", user.login)
+                    window.location.href = "home.html"
+                } else {
+                    alert("Вы неправильно ввели логин или пароль!!!")
+                }
+            } catch (error) {
+                console.error("Ошибка загрузки данных", error)
+                alert("Ошибка на сервере")
+            }
+        })
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
